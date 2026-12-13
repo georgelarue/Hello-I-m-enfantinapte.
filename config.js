@@ -1,4 +1,4 @@
 window.SUPABASE_CONFIG = {
-  url: 'https://gsuxekdrlycvswlmycwm.supabase.co',
-  anonKey: 'sb_publishable_TcZ4G6fETfyJNKOxYy1tAg_Sieov5rK'
+  url: 'https://ksfcrxbdgvaglkownbfg.supabase.co',
+  anonKey: 'sb_publishable_f1E716Uw-6tHeJTcxKNDdw_Vxv2c_Qv'
 };
