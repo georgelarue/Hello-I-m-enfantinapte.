@@ -110,6 +110,33 @@ dialog[open]{animation:pop .35s var(--ease)}
  .note{grid-template-columns:1fr;gap:6px}.note .go{display:none}nav{display:none}.section{padding:56px 0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);box-shadow:0 0 0 100vmax color-mix(in srgb,var(--bg) 82%,transparent);clip-path:inset(0 -100vmax)}
+nav a.on{color:var(--ink)}
+.btn[aria-pressed="false"]{opacity:.45}
+html:not(.xmas) .xmas-only{display:none}
+.xmas-pill{display:inline-flex;gap:8px;align-items:center;border:0;background:#c7353518;color:#c73535;font-weight:500;font-size:13px;padding:7px 15px;border-radius:99px;margin-bottom:26px}
+.xmas-pill:hover{background:#c7353530}
+:root[data-theme="dark"] .xmas-pill{color:#ff9a9a}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+html:not(.xmas) #snow{display:none}
+.fall{position:fixed;top:-40px;font-size:24px;z-index:900;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(420deg)}}
+.brain-box{position:relative;height:clamp(400px,60vw,560px);background:var(--soft);border-radius:var(--r);overflow:hidden}
+#brainCanvas{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;left:0;top:0;z-index:2;border:0;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;padding:6px 13px;border-radius:99px;box-shadow:0 2px 12px #0000001a;white-space:nowrap;transition:background .2s,color .2s,scale .25s var(--ease);will-change:transform}
+.node:hover{scale:1.08}
+.node[aria-pressed="true"]{background:var(--ink);color:var(--bg);scale:1.1}
+.brain-hint{position:absolute;left:18px;bottom:14px;margin:0;color:var(--muted);font-size:13px;pointer-events:none;transition:opacity .4s}
+.brain-box.moved .brain-hint{opacity:0}
+.brain-card{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:center;background:var(--soft);border-radius:var(--r);padding:22px 24px;min-height:118px}
+.brain-card.in{animation:pop .4s var(--ease)}
+.brain-card h3{margin:0;font-size:20px;font-weight:500;letter-spacing:-.03em}
+.brain-card p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.fake{font-size:11px;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:99px;margin-left:10px;vertical-align:middle}
+.meter{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:14px;max-width:260px}
+.meter b{display:block;height:100%;width:0;background:var(--ink);border-radius:9px;transition:width .8s var(--ease)}
+@media(max-width:700px){.nt{display:none}.node{padding:7px 10px;font-size:17px}.brain-box{height:440px}.brain-card{grid-template-columns:1fr}}
 /* Sable */
 .sand{position:fixed;inset:0;z-index:1000;touch-action:none;transition:opacity .9s ease,visibility .9s}
 .sand.gone{opacity:0;visibility:hidden;pointer-events:none}
@@ -120,6 +147,7 @@ dialog[open]{animation:pop .35s var(--ease)}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <div id="sand" class="sand" role="dialog" aria-label="Entrée du portfolio">
  <canvas id="sandCanvas"></canvas>
  <p class="sand-hint">Passe la souris pour dégager le sable</p>
@@ -128,15 +156,17 @@ dialog[open]{animation:pop .35s var(--ease)}
 <div id="app" inert>
 <div class="wrap">
 <header>
- <a class="brand" href="#top">enfantinapte</a>
- <nav aria-label="Navigation principale"><a href="#projects">Projets</a><a href="#thoughts">Pensées</a><a href="#guestbook">Livre d’or</a></nav>
+ <a class="brand" href="#top">enfantinapte<span class="xmas-only" aria-hidden="true"> 🎄</span></a>
+ <nav aria-label="Navigation principale"><a href="#projects">Projets</a><a href="#brain">Dans ma tête</a><a href="#thoughts">Pensées</a><a href="#guestbook">Livre d’or</a></nav>
  <div class="actions">
+  <button class="btn sm" id="xmasBtn" aria-pressed="true" aria-label="Activer ou désactiver le mode Noël" title="Mode Noël">❄</button>
   <button class="btn sm" id="themeBtn" aria-label="Changer de thème">◐</button>
   <button class="btn sm" id="accountBtn">Connexion</button>
  </div>
 </header>
 <main id="main">
 <section class="hero" id="top">
+ <button class="xmas-pill xmas-only rise" id="giftBtn" type="button" style="--i:0"><span id="xmasCount"></span> · ouvrir un cadeau 🎁</button>
  <h1><span class="rise" style="--i:0">Des idées.</span><span class="rise" style="--i:1">Des choses.</span><span class="rise" style="--i:2">En ligne.</span></h1>
  <p class="lead rise" style="--i:3">Moi c’est enfantinapte. Je dessine, j’expérimente et je vibecode des petits projets. Voici ce que je construis et ce que je découvre.</p>
  <div class="cta rise" style="--i:4"><a class="btn primary" href="#projects">Voir les projets</a><a class="btn" href="#guestbook">Laisser un mot</a></div>
@@ -147,6 +177,11 @@ dialog[open]{animation:pop .35s var(--ease)}
   <span class="tag vip" tabindex="0" data-tip="Joueur VIP">VIP</span>
   <span class="tag xmas" tabindex="0" data-tip="Badge de Noël">CHRISTMAS</span>
  </div>
+</section>
+<section class="section" id="brain">
+ <div class="head"><div><h2 class="title">Dans ma tête</h2><p class="sub">Le cerveau derrière le portfolio. Ces projets sont faux. Les idées, elles, sont très réelles.</p></div></div>
+ <div class="brain-box" id="brainBox"><canvas id="brainCanvas" aria-hidden="true"></canvas><p class="brain-hint">Passe la souris : ça réfléchit.</p></div>
+ <div class="brain-card" id="brainCard" aria-live="polite"><div><h3>Une idée par bulle</h3><p>Aucune n’existe. Toutes auraient pu. Clique pour en ouvrir une.</p></div></div>
 </section>
 <section class="section" id="projects">
  <div class="head"><div><h2 class="title">Projets</h2><p class="sub">Chaque carte mène à la démo et au code.</p></div><span class="quiet" id="projectCount" aria-live="polite"></span></div>
@@ -493,6 +528,94 @@ async function adminTab(tab){
  addEventListener('keydown',e=>{if(e.key==='Escape')finish()});
  addEventListener('resize',()=>{if(!done)paint()});
  paint();skip.focus({preventScroll:true});
+})();
+</script>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),html=document.documentElement;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* Mode Noël (auto du 1er décembre au 6 janvier, désactivable) */
+const now=new Date(),inSeason=now.getMonth()===11||(now.getMonth()===0&&now.getDate()<=6);
+let pref=null;try{pref=localStorage.getItem('enfantinapte-xmas')}catch{}
+let xmas=pref===null?inSeason:pref==='1';
+const n=Math.ceil((new Date(now.getFullYear(),11,25)-now)/864e5);
+$('#xmasCount').textContent=now.getMonth()===11&&now.getDate()===25?'Joyeux Noël':n>0&&now.getMonth()===11?'Noël dans '+n+' jour'+(n>1?'s':''):'Joyeuses fêtes';
+const cv=$('#snow'),sx=cv.getContext('2d');let flakes=[],sraf=0,sw=0,sh=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);sw=innerWidth;sh=innerHeight;cv.width=sw*d;cv.height=sh*d;sx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(90,Math.round(sw/16))},()=>({x:Math.random()*sw,y:Math.random()*sh,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,ph:Math.random()*6.28}))}
+function snow(t){sx.clearRect(0,0,sw,sh);sx.fillStyle=html.dataset.theme==='dark'?'rgba(255,255,255,.7)':'rgba(120,150,195,.55)';for(const f of flakes){f.y+=f.v;f.x+=Math.sin(t/1200+f.ph)*.35;if(f.y>sh+5){f.y=-5;f.x=Math.random()*sw}sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.283);sx.fill()}sraf=requestAnimationFrame(snow)}
+function snowOn(on){cancelAnimationFrame(sraf);sx.clearRect(0,0,sw,sh);if(on&&!document.hidden){size();sraf=requestAnimationFrame(snow)}}
+function setXmas(v){xmas=v;html.classList.toggle('xmas',v);$('#xmasBtn').setAttribute('aria-pressed',v);try{localStorage.setItem('enfantinapte-xmas',v?'1':'0')}catch{}snowOn(v&&!reduced);if(typeof window.__brain==='function')window.__brain()}
+$('#xmasBtn').onclick=()=>{setXmas(!xmas);toast(xmas?'Mode Noël activé.':'Mode Noël désactivé.')};
+addEventListener('resize',()=>{if(xmas&&!reduced)size()});
+document.addEventListener('visibilitychange',()=>snowOn(xmas&&!reduced));
+const GIFTS=['Cadeau : un Ctrl+Z pour ta vie.','Le Père Noël répond : « 404, renne introuvable ».','Tu as gagné un ticket pour une sieste de 15 minutes.','Cadeau : un bug en moins (pas sur ce site).','Badge SAPIN débloqué. Il est invisible, mais il est là.','Joyeux Noël ! Voici un câlin virtuel.','Cadeau : une réunion qui aurait pu être un mail.'];
+function confetti(){const E=['🎁','❄️','🎄','⭐','🍪'];for(let i=0;i<22;i++){const s=document.createElement('span');s.className='fall';s.textContent=E[i%E.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';s.style.animationDuration=1.6+Math.random()*1.2+'s';document.body.append(s);setTimeout(()=>s.remove(),3600)}}
+$('#giftBtn').onclick=()=>{toast(rnd(GIFTS));if(!reduced)confetti()};
+
+/* Le cerveau */
+const FAKE=[
+{e:'🥶',t:'Frigo.exe',d:'Annonce à voix haute ce qu’il y a dans ton frigo, puis juge tes choix.',p:12,b:'Ouvrir le frigo',say:'Le frigo répond : « Encore du fromage ? »',u:-.62,v:-.18},
+{e:'😴',t:'Sieste.ai',d:'Repère les réunions inutiles et te propose une sieste à la place.',p:64,b:'Lancer une sieste',say:'Sieste programmée. Ne réponds à personne.',u:-.22,v:-.5},
+{e:'🧦',t:'Chaussette Orpheline',d:'Le réseau social des chaussettes seules. Elles se suivent, enfin.',p:38,b:'Trouver sa paire',say:'Match ! Mais c’est une chaussette de Noël.',u:.24,v:-.42},
+{e:'🥐',t:'Pain Perdu GPS',d:'Retrouve le dernier croissant de ta boulangerie avant les autres.',p:81,b:'Localiser',say:'Dernier croissant : à 200 m. Il a déjà été pris.',u:.62,v:-.1},
+{e:'🤥',t:'Excuse Generator 3000',d:'« Mon wifi a mangé mon devoir. » Une excuse neuve à chaque clic.',p:97,b:'Générer',say:'« Mon chat a redémarré le routeur. »',u:-.78,v:.22},
+{e:'☕',t:'Café Cold-Start',d:'Calcule le nombre de cafés avant de redevenir un humain.',p:23,b:'Calculer',say:'Résultat : 3 cafés. Et un peu de silence.',u:-.28,v:.08},
+{e:'🔑',t:'Mot de passe oublié',d:'Le gestionnaire de mots de passe qui oublie tout. Très sécurisé.',p:5,b:'Se connecter',say:'Erreur : ton mot de passe est « mot de passe ».',u:.22,v:.16},
+{e:'🎅',t:'Père Noël Beta',d:'Suivi du traîneau en direct. Le renne n°4 est en bêta.',p:70,b:'Suivre le traîneau',say:'Traîneau localisé : coincé dans un embouteillage de cheminées.',u:.52,v:.42},
+{e:'🔴',t:'Bouton Rouge',d:'Un bouton rouge qui ne fait rien. Il le fait très bien.',p:100,b:'Appuyer',say:'Rien ne s’est passé. Tu es sûr·e ?',u:-.04,v:.46}
+];
+const box=$('#brainBox'),cvs=$('#brainCanvas'),bx=cvs.getContext('2d'),card=$('#brainCard');
+let N=[],E=[],S=[],bw=0,bh=0,mouse={x:-999,y:-999},braf=0,col='#141413';
+const inBrain=(u,v)=>((u/.98)**2+((v+.08)/.68)**2<1||((u-.5)/.3)**2+((v-.62)/.2)**2<1)&&!(Math.abs(u)<.025&&v<.3);
+FAKE.forEach((f,i)=>{N.push({u:f.u,v:f.v,ph:Math.random()*6.28,p:i});
+ const b=document.createElement('button');b.className='node';b.type='button';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',f.t+' (projet imaginaire)');
+ b.innerHTML='<span aria-hidden="true">'+f.e+'</span><span class="nt"> '+f.t+'</span>';b.onclick=()=>show(i);box.append(b);f.el=b});
+while(N.length<130){const u=Math.random()*2-1,v=Math.random()*2-1;if(inBrain(u,v))N.push({u,v,ph:Math.random()*6.28,p:-1})}
+function layout(){
+ const d=Math.min(devicePixelRatio||1,2);bw=box.clientWidth;bh=box.clientHeight;cvs.width=bw*d;cvs.height=bh*d;bx.setTransform(d,0,0,d,0,0);
+ col=getComputedStyle(html).getPropertyValue('--ink').trim()||'#141413';
+ N.forEach(q=>{q.bx=bw/2+q.u*bw*.46;q.by=bh/2+q.v*bh*.5;q.x=q.bx;q.y=q.by});
+ const seen=new Set();E=[];
+ N.forEach((q,i)=>{N.map((o,j)=>({j,d:Math.hypot(o.bx-q.bx,o.by-q.by)})).filter(o=>o.j!==i).sort((a,b)=>a.d-b.d).slice(0,3).forEach(o=>{const k=Math.min(i,o.j)+'-'+Math.max(i,o.j);if(!seen.has(k)&&o.d<bw*.16){seen.add(k);E.push([i,o.j])}})});
+ draw(performance.now(),true);
+}
+function spark(e,from){let[a,b]=E[e];if(from!==undefined&&b===from)[a,b]=[b,a];S.push({a,b,t:0,c:xmas?rnd(['#e03e3e','#2fa66b','#f0b429']):col})}
+function draw(t,once){
+ bx.clearRect(0,0,bw,bh);
+ if(!once||!reduced)N.forEach(q=>{q.x=q.bx+Math.sin(t/1400+q.ph)*5;q.y=q.by+Math.cos(t/1700+q.ph)*5});
+ bx.lineWidth=1;
+ for(const[a,b]of E){const A=N[a],B=N[b],m=Math.hypot((A.x+B.x)/2-mouse.x,(A.y+B.y)/2-mouse.y);bx.globalAlpha=m<110?.5:.15;bx.strokeStyle=col;bx.beginPath();bx.moveTo(A.x,A.y);bx.lineTo(B.x,B.y);bx.stroke()}
+ if(!reduced&&Math.random()<.18&&S.length<18)spark(Math.floor(Math.random()*E.length));
+ for(let i=S.length-1;i>=0;i--){const s=S[i];s.t+=.026;if(s.t>=1){S.splice(i,1);continue}const A=N[s.a],B=N[s.b];bx.globalAlpha=1;bx.fillStyle=s.c;bx.beginPath();bx.arc(A.x+(B.x-A.x)*s.t,A.y+(B.y-A.y)*s.t,3,0,6.283);bx.fill()}
+ for(const q of N){if(q.p>=0){FAKE[q.p].el.style.transform='translate('+q.x+'px,'+q.y+'px) translate(-50%,-50%)';continue}const d=Math.hypot(q.x-mouse.x,q.y-mouse.y);bx.globalAlpha=.55;bx.fillStyle=col;bx.beginPath();bx.arc(q.x,q.y,1.6+(d<90?(1-d/90)*3.2:0),0,6.283);bx.fill()}
+ bx.globalAlpha=1;
+ if(!reduced&&!once)braf=requestAnimationFrame(draw);
+}
+function show(i){
+ const f=FAKE[i];FAKE.forEach((o,k)=>o.el.setAttribute('aria-pressed',k===i));
+ card.innerHTML='<div><h3>'+f.t+'<span class="fake">fake</span></h3><p>'+f.d+'</p><div class="meter" role="img" aria-label="Avancement imaginaire : '+f.p+'%"><b></b></div></div><button class="btn primary" type="button">'+f.b+'</button>';
+ card.classList.remove('in');void card.offsetWidth;card.classList.add('in');
+ requestAnimationFrame(()=>card.querySelector('.meter b').style.width=f.p+'%');
+ card.querySelector('button').onclick=()=>{toast(f.say);E.forEach((e,k)=>{if(e[0]===i||e[1]===i)spark(k,i)})};
+ E.forEach((e,k)=>{if(e[0]===i||e[1]===i)spark(k,i)});
+}
+box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;box.classList.add('moved')});
+box.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-999});
+new IntersectionObserver(([en])=>{cancelAnimationFrame(braf);if(en.isIntersecting&&!reduced)braf=requestAnimationFrame(draw)}).observe(box);
+addEventListener('resize',layout);
+new MutationObserver(layout).observe(html,{attributes:true,attributeFilter:['data-theme']});
+window.__brain=layout;
+layout();
+
+/* Lien actif dans la navigation */
+const links=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+['projects','brain','thoughts','guestbook'].forEach(id=>io.observe(document.getElementById(id)));
+
+setXmas(xmas);
 })();
 </script>
 </body>
