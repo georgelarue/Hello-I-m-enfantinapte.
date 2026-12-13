@@ -242,8 +242,9 @@ html:not(.xmas) #snow{display:none}
 <div id="toasts" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL='https://gsuxekdrlycvswlmycwm.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_TcZ4G6fETfyJNKOxYy1tAg_Sieov5rK';
+window.SUPABASE_CONFIG=window.SUPABASE_CONFIG||{url:'https://ksfcrxbdgvaglkownbfg.supabase.co',anonKey:'sb_publishable_f1E716Uw-6tHeJTcxKNDdw_Vxv2c_Qv'};
+const SUPABASE_URL=window.SUPABASE_CONFIG.url;
+const SUPABASE_ANON_KEY=window.SUPABASE_CONFIG.anonKey;
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=s=>document.querySelector(s);
 const state={user:null,profile:null,authMode:'login',adminTab:'thoughts',categories:[],thoughts:[],projects:[],pFilter:'all'};
