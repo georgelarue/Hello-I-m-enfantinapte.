@@ -1,863 +1,822 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f3ed">
-  <title>enfantinapte — Creative developer</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg: #f5f3ed;
-      --ink: #171715;
-      --muted: #85837c;
-      --line: #dedbd2;
-      --green: #b7e5bd;
-      --blue: #b9d8fa;
-      --card: #eeece5;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      cursor: none;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'DM Sans', sans-serif;
-      overflow-x: hidden;
-    }
-
-    a, button {
-      color: inherit;
-      text-decoration: none;
-      cursor: none;
-    }
-
-    button, input, textarea {
-      font: inherit;
-    }
-
-    .cursor {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 15px;
-      height: 15px;
-      background: #111;
-      border: 2px solid white;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      transition: width .2s, height .2s, border-radius .2s;
-      mix-blend-mode: difference;
-    }
-
-    .cursor.hover {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-    }
-
-    @media (pointer: coarse) {
-      * { cursor: auto; }
-      .cursor { display: none; }
-    }
-
-    .loader {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: var(--bg);
-      display: grid;
-      place-items: center;
-      transition: opacity .6s, visibility .6s;
-    }
-
-    .loader.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    .loader-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 2px solid var(--line);
-      border-top-color: var(--ink);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .container {
-      width: min(1050px, calc(100% - 44px));
-      margin: auto;
-    }
-
-    nav {
-      height: 78px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 21px;
-      font-weight: 600;
-    }
-
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .language {
-      display: flex;
-      border: 1px solid var(--line);
-      padding: 4px;
-      border-radius: 30px;
-      gap: 3px;
-    }
-
-    .language button {
-      border: 0;
-      background: transparent;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-    }
-
-    .language button.active {
-      background: var(--ink);
-      color: white;
-    }
-
-    .availability {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      background: #72ad7c;
-      border-radius: 50%;
-      box-shadow: 0 0 0 4px #72ad7c22;
-    }
-
-    .hero {
-      min-height: 570px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 90px 0;
-      position: relative;
-    }
-
-    .eyebrow {
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 25px;
-      animation: appear .8s both;
-    }
-
-    h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(52px, 9vw, 105px);
-      line-height: .98;
-      font-weight: 500;
-      letter-spacing: -4px;
-      max-width: 850px;
-      animation: rise .9s .1s both;
-    }
-
-    h1 em {
-      font-weight: 500;
-      color: #88857d;
-    }
-
-    .hero-description {
-      max-width: 520px;
-      margin-top: 32px;
-      color: #69675f;
-      line-height: 1.9;
-      font-size: 15px;
-      animation: rise .9s .25s both;
-    }
-
-    .tags {
-      display: flex;
-      gap: 9px;
-      margin-top: 25px;
-      animation: rise .9s .35s both;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border-radius: 4px;
-      padding: 7px 11px;
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      font-weight: 500;
-      transition: transform .25s;
-    }
-
-    .tag:hover {
-      transform: translateY(-3px);
-    }
-
-    .tag.dev { background: var(--green); }
-    .tag.vibe { background: var(--blue); }
-
-    .tag small {
-      font-size: 9px;
-      opacity: .65;
-      text-transform: uppercase;
-    }
-
-    .hero-bottom {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 45px;
-      animation: rise .9s .45s both;
-    }
-
-    .primary-link {
-      background: var(--ink);
-      color: white;
-      padding: 14px 20px;
-      font-size: 12px;
-      transition: transform .2s, background .2s;
-    }
-
-    .primary-link:hover {
-      transform: translateY(-3px);
-      background: #444;
-    }
-
-    .secondary-link {
-      padding: 14px 20px;
-      border: 1px solid var(--line);
-      font-size: 12px;
-    }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(25px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes appear {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    section {
-      padding: 75px 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      margin-bottom: 35px;
-      gap: 20px;
-    }
-
-    .section-number {
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-      font-size: 10px;
-      margin-bottom: 12px;
-    }
-
-    h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 500;
-      letter-spacing: -1px;
-    }
-
-    .section-note {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .item {
-      padding: 25px;
-      background: var(--card);
-      border: 1px solid transparent;
-      transition: transform .3s, border .3s;
-      min-height: 145px;
-    }
-
-    .item:hover {
-      transform: translateY(-4px);
-      border-color: var(--line);
-    }
-
-    .item h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .item p {
-      color: #77746c;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    .item a {
-      display: inline-block;
-      margin-top: 15px;
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    .empty {
-      color: var(--muted);
-      font-size: 13px;
-      padding: 24px;
-      border: 1px dashed var(--line);
-      grid-column: 1 / -1;
-    }
-
-    .diary-card {
-      background: transparent;
-      border-left: 2px solid var(--ink);
-      padding: 5px 0 5px 22px;
-      margin-bottom: 25px;
-    }
-
-    .diary-card h3 {
-      font-family: 'Playfair Display', serif;
-      font-size: 22px;
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-
-    .diary-card p {
-      color: #77746c;
-      line-height: 1.8;
-      font-size: 13px;
-    }
-
-    .date {
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-      font-size: 10px;
-      margin-bottom: 10px;
-    }
-
-    .guestbook-form {
-      display: grid;
-      gap: 12px;
-      max-width: 600px;
-    }
-
-    input, textarea {
-      width: 100%;
-      background: transparent;
-      border: 1px solid var(--line);
-      padding: 14px;
-      outline: none;
-      color: var(--ink);
-      font-size: 13px;
-      resize: vertical;
-    }
-
-    input:focus, textarea:focus {
-      border-color: var(--ink);
-    }
-
-    textarea { min-height: 110px; }
-
-    .submit {
-      width: fit-content;
-      padding: 13px 20px;
-      background: var(--ink);
-      color: white;
-      border: none;
-      font-size: 12px;
-    }
-
-    .guest-message {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .guest-message strong {
-      font-size: 13px;
-    }
-
-    .guest-message p {
-      margin-top: 7px;
-      font-size: 13px;
-      color: #77746c;
-      line-height: 1.7;
-    }
-
-    .guestbook-list {
-      margin-top: 35px;
-      max-width: 600px;
-    }
-
-    .notice {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 30px 0;
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(25px);
-      transition: opacity .7s, transform .7s;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 650px) {
-      .container { width: min(100% - 32px, 1050px); }
-      nav { height: 68px; }
-      .availability { display: none; }
-      .hero { min-height: 550px; padding: 70px 0; }
-      h1 { letter-spacing: -2px; }
-      .grid { grid-template-columns: 1fr; }
-      section { padding: 55px 0; }
-      .section-heading { align-items: start; flex-direction: column; }
-      footer { gap: 15px; flex-direction: column; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>enfantinapte — Portfolio</title>
+<meta name="description" content="Portfolio de enfantinapte — projets, pensées et expérimentations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{color-scheme:light;--bg:#f4f1eb;--paper:#fbfaf7;--ink:#171715;--muted:#77756f;--line:#d9d5cc;--soft:#eae6de;--accent:#b85f42;--green:#70d27a;--blue:#85caff;--shadow:0 18px 60px #1717150c}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151513;--paper:#1d1d1a;--ink:#f0eee8;--muted:#a19e95;--line:#393832;--soft:#292923;--accent:#e18a69;--green:#70d27a;--blue:#85caff;--shadow:0 18px 60px #0005}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "DM Sans",sans-serif;transition:background .2s,color .2s}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--line) .7px,transparent .7px);background-size:23px 23px;opacity:.38}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:700;letter-spacing:-.06em;font-size:21px}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:24px;align-items:center;color:var(--muted);font-size:13px}
+nav a:hover,.text-link:hover{color:var(--accent)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.icon-btn,.plain-btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 11px;border-radius:4px;font-size:12px}
+.hero{padding:104px 0 86px;display:grid;grid-template-columns:1.2fr .8fr;gap:70px;align-items:end}
+.eyebrow,.kicker{font:11px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+h1{font-size:clamp(54px,9vw,108px);line-height:.92;letter-spacing:-.09em;margin:24px 0 28px;font-weight:600}
+h1 em{font-style:normal;color:var(--accent)}
+.hero-copy{max-width:430px;color:var(--muted);font-size:16px}
+.hero-side{border-left:1px solid var(--line);padding-left:24px;color:var(--muted);font-size:13px}
+.hero-side p{margin:0 0 12px}
+.status{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:#71b77b}
+.section{padding:42px 0 88px;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:28px}
+h2{font-size:29px;letter-spacing:-.06em;margin:0;font-weight:600}
+.section-count{font:11px "DM Mono",monospace;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 22px}
+.filter{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 11px;border-radius:3px;font-size:12px}
+.filter.active,.filter:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.project,.entry,.note-card{border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
+.project{overflow:hidden}
+.project-image{height:210px;background:var(--soft);position:relative;overflow:hidden}
+.project-image img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.72);transition:transform .45s}
+.project:hover .project-image img{transform:scale(1.035)}
+.project-image .image-label{position:absolute;left:14px;bottom:12px;font:10px "DM Mono",monospace;background:var(--paper);padding:5px 8px}
+.project-body{padding:19px}
+.project-title{font-size:20px;letter-spacing:-.04em;margin:0 0 7px}
+.project-desc{color:var(--muted);font-size:13px;margin:0 0 17px;max-width:560px}
+.project-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;border:1.5px solid var(--ink);border-radius:8px;padding:1px 7px;font:700 12px/1.5 "DM Mono",monospace;box-shadow:2px 2px 0 var(--ink);position:relative;cursor:help}
+.tag.dev{background:var(--green);color:#182018;transform:rotate(-3deg)}
+.tag.friend{background:var(--blue);color:#142d40}
+.tag.best{background:#ffd45e;color:#493400}
+.tag.vip{background:#c9a7ff;color:#2b0f55}
+.tag.xmas{background:#c73535;color:white}
+.tag:after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);background:#171715;color:#fff;padding:5px 8px;border-radius:3px;font:11px "DM Sans",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:5}
+.tag:hover:after,.tag:focus:after{opacity:1;transform:translate(-50%,0)}
+.text-link{font-weight:600}
+.thoughts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.entry{padding:18px}
+.entry time{font:10px "DM Mono",monospace;color:var(--muted)}
+.entry h3{font-size:18px;letter-spacing:-.04em;line-height:1.2;margin:13px 0 8px}
+.entry p{font-size:13px;color:var(--muted);white-space:pre-wrap;margin:0}
+.entry .entry-category{font:10px "DM Mono",monospace;text-transform:uppercase;color:var(--accent)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+.note-card{padding:22px}
+.note-card p{color:var(--muted);font-size:14px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font:11px "DM Mono",monospace;color:var(--muted);text-transform:uppercase}
+.field input,.field textarea,.field select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:11px;border-radius:3px;outline:none}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.primary{background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:10px 15px;border-radius:3px;font-size:12px;font-weight:600}
+.primary:hover{opacity:.82}
+.quiet{color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+footer{padding:25px 0 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font:10px "DM Mono",monospace}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:24px;width:min(560px,calc(100% - 28px));max-height:85vh;overflow:auto;box-shadow:0 25px 90px #0004}
+dialog::backdrop{background:#0008}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.dialog-head h2{font-size:23px}
+.admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.admin-tabs button{font-size:11px;padding:7px 10px}
+.admin-row{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:15px;align-items:center}
+.admin-row small{color:var(--muted)}
+.preview-tags{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;background:var(--bg);border:1px dashed var(--line)}
+#authStatus{min-height:20px;color:var(--accent);font-size:12px}
+@media(max-width:760px){
+ nav{display:none}
+ .hero{grid-template-columns:1fr;gap:30px;padding:75px 0}
+ .hero-side{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
+ .grid{grid-template-columns:1fr}
+ .thoughts{grid-template-columns:1fr}
+ .split{grid-template-columns:1fr;gap:25px}
+ .project-image{height:190px}
+ .section{padding-bottom:60px}
+}
+
+/* Entrée sable */
+.sand-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#d8c4a0;color:#29251f;isolation:isolate;transition:opacity .65s ease,visibility .65s ease}
+.sand-gate:before,.sand-gate:after{content:"";position:absolute;inset:-15%;pointer-events:none;z-index:-1}
+.sand-gate:before{background:radial-gradient(ellipse at 18% 82%,#c2a77e 0 12%,transparent 42%),radial-gradient(ellipse at 82% 18%,#ead9b9 0 18%,transparent 48%),linear-gradient(145deg,#e7d5b3,#cdb58e 65%,#ddc9a7);filter:blur(1px)}
+.sand-gate:after{opacity:.34;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.sand-grain{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 110%,#b99e74aa,transparent 58%),radial-gradient(ellipse at 0% 0%,#f2e3c7aa,transparent 45%)}
+.sand-gate-copy{position:relative;z-index:2;text-align:center;width:min(460px,calc(100% - 40px));display:flex;align-items:center;flex-direction:column;gap:17px}
+.sand-kicker,.sand-hint{font:10px "DM Mono",monospace;letter-spacing:.18em;color:#65543e}
+.sand-gate-copy p{font-size:14px;line-height:1.7;color:#66563f;margin:0 0 5px}
+.sand-enter{position:relative;isolation:isolate;overflow:visible;border:1px solid #8e7652;background:linear-gradient(145deg,#e8d5b1,#c7ad82);color:#30271b;padding:19px 35px;min-width:220px;border-radius:4px;font:600 19px "DM Sans",sans-serif;letter-spacing:-.045em;box-shadow:0 9px 0 #9e855e,0 18px 34px #5c472c35;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;cursor:pointer}
+.sand-enter:before{content:"";position:absolute;inset:3px;border:1px solid #f1e2c3aa;border-radius:2px;pointer-events:none}
+.sand-enter:after{content:"";position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(ellipse,#f3e1bd77,transparent 68%);opacity:0;transform:scale(.7);transition:.35s;z-index:-1}
+.sand-enter:hover{transform:translateY(-3px);box-shadow:0 12px 0 #9e855e,0 24px 38px #5c472c44;filter:brightness(1.04)}
+.sand-enter:hover:after{opacity:1;transform:scale(1.15)}
+.sand-enter:active{transform:translateY(4px);box-shadow:0 3px 0 #9e855e,0 8px 18px #5c472c33}
+.sand-enter i{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff1cf;opacity:0;pointer-events:none}
+.sand-gate.opening{pointer-events:none}
+.sand-gate.opening .sand-gate-copy{animation:gate-copy-out .42s ease forwards}
+.sand-gate.gone{opacity:0;visibility:hidden}
+#sandCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+@keyframes gate-copy-out{to{opacity:0;transform:scale(.88) translateY(8px);filter:blur(5px)}}
+@media(prefers-reduced-motion:reduce){
+ .sand-gate,.sand-enter{transition:none}
+ .sand-gate.opening .sand-gate-copy{animation:none;opacity:0}
+}
+</style>
 </head>
 
 <body>
-  <div class="loader" id="loader">
-    <div class="loader-inner">
-      <div class="spinner"></div>
-      <span>Loading something nice</span>
+
+<div id="sandGate" class="sand-gate" aria-label="Entrée du portfolio">
+ <div class="sand-grain" aria-hidden="true"></div>
+ <div class="sand-gate-copy">
+  <span class="sand-kicker">UNE PETITE ENTRÉE</span>
+  <p>Le portfolio est juste en dessous.<br>Il faut simplement dégager le sable.</p>
+  <button id="sandEnter" class="sand-enter" type="button" aria-label="Enlever le sable et entrer dans le portfolio">
+   <span>enfantinapte</span>
+   <i aria-hidden="true"></i>
+  </button>
+  <span class="sand-hint">CLIQUE POUR ENTRER</span>
+ </div>
+ <canvas id="sandCanvas" aria-hidden="true"></canvas>
+</div>
+
+<div class="wrap">
+<header>
+ <a class="brand" href="#">enfantinapte<span>.</span></a>
+ <nav>
+  <a href="#projects">Projets</a>
+  <a href="#thoughts">Pensées</a>
+  <a href="#guestbook">Livre d’or</a>
+ </nav>
+ <div class="header-actions">
+  <button class="icon-btn" id="themeBtn" title="Changer le thème">◐</button>
+  <button class="plain-btn" id="accountBtn">Connexion</button>
+ </div>
+</header>
+
+<main>
+<section class="hero">
+ <div>
+  <div class="eyebrow">Portfolio / 2026</div>
+  <h1>Des idées.<br><em>Des choses.</em><br>En ligne.</h1>
+  <p class="hero-copy">Hello, moi c’est enfantinapte. J’aime le design, expérimenter et vibecoder des petits projets. Ici, je rassemble ce que je construis, ce que je découvre et les idées qui me passent par la tête.</p>
+ </div>
+ <aside class="hero-side">
+  <p class="status"><span class="dot"></span> Ouvert aux idées et retours</p>
+  <p>Un bug, une suggestion ou une idée à tester ? Tu peux m’écrire depuis le livre d’or.</p>
+  <p class="kicker">Design · Web · Expérimentation</p>
+  <div class="preview-tags">
+   <span class="tag dev" title="developer" data-tip="developer">DEV</span>
+   <span class="tag friend" title="Friend of the developer" data-tip="Friend of the developer">FRIENDS</span>
+   <span class="tag best" title="Best player" data-tip="Best player">BEST PLAYER</span>
+   <span class="tag vip" title="VIP player" data-tip="VIP player">VIP</span>
+  </div>
+ </aside>
+</section>
+
+<section class="section" id="projects">
+ <div class="section-head">
+  <div><div class="kicker">01 / Sélection</div><h2>Projets</h2></div>
+  <span class="section-count" id="projectCount">02 projets</span>
+ </div>
+ <div class="filters" id="projectFilters">
+  <button class="filter active" data-filter="all">Tout</button>
+  <button class="filter" data-filter="game">Jeu</button>
+  <button class="filter" data-filter="web">Web</button>
+  <button class="filter" data-filter="experiment">Expérimentation</button>
+ </div>
+ <div class="grid" id="projectsGrid">
+  <article class="project" data-category="game">
+   <div class="project-image">
+    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80" alt="Détail d'une vieille maison">
+    <span class="image-label">01 — EXPLORATION</span>
+   </div>
+   <div class="project-body">
+    <h3 class="project-title">The Three Keys</h3>
+    <p class="project-desc">Une maison illustrée à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.</p>
+    <div class="project-foot">
+     <div class="tags">
+      <span class="tag dev" title="developer" data-tip="developer">DEV</span>
+      <span class="tag best" title="Badge de projet" data-tip="Projet interactif">INTERACTIVE</span>
+     </div>
+     <span>
+      <a class="text-link" href="https://georgelarue.github.io/hidden-third-key/" target="_blank" rel="noopener">Voir ↗</a> ·
+      <a class="text-link" href="https://github.com/georgelarue/hidden-third-key" target="_blank" rel="noopener">Code</a>
+     </span>
     </div>
+   </div>
+  </article>
+
+  <article class="project" data-category="web">
+   <div class="project-image">
+    <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1200&q=80" alt="Carnet et papier">
+    <span class="image-label">02 — FILE SHARING</span>
+   </div>
+   <div class="project-body">
+    <h3 class="project-title">Pocket</h3>
+    <p class="project-desc">Une petite expérience de partage de fichiers : déposer, sceller et transmettre un lien temporaire.</p>
+    <div class="project-foot">
+     <div class="tags">
+      <span class="tag dev" title="developer" data-tip="developer">DEV</span>
+      <span class="tag friend" title="Projet web" data-tip="Projet web">WEB</span>
+     </div>
+     <span>
+      <a class="text-link" href="https://georgelarue.github.io/pocket/" target="_blank" rel="noopener">Voir ↗</a> ·
+      <a class="text-link" href="https://github.com/georgelarue/pocket" target="_blank" rel="noopener">Code</a>
+     </span>
+    </div>
+   </div>
+  </article>
+ </div>
+</section>
+
+<section class="section" id="thoughts">
+ <div class="section-head">
+  <div><div class="kicker">02 / Notes publiques</div><h2>Pensées</h2></div>
+  <span class="section-count" id="thoughtCount">—</span>
+ </div>
+ <div class="filters" id="thoughtFilters">
+  <button class="filter active" data-cat="all">Toutes</button>
+ </div>
+ <div class="thoughts" id="thoughtsGrid">
+  <p class="quiet">Les pensées publiées apparaîtront ici.</p>
+ </div>
+</section>
+
+<section class="section split" id="guestbook">
+ <div>
+  <div class="kicker">03 / Contact</div>
+  <h2>Livre d’or</h2>
+  <p class="hero-copy">Un message, une idée, un bug repéré ? Laisse un mot. Les messages sont soumis à validation avant d’apparaître publiquement.</p>
+  <div id="guestMessages"></div>
+ </div>
+ <div class="note-card">
+  <form id="guestForm">
+   <div class="field">
+    <label for="guestName">Pseudo</label>
+    <input id="guestName" maxlength="40" required placeholder="Ton pseudo">
+   </div>
+   <div class="field">
+    <label for="guestMessage">Message</label>
+    <textarea id="guestMessage" maxlength="1200" required placeholder="Écris ton message…"></textarea>
+   </div>
+   <button class="primary" type="submit">Envoyer le message</button>
+   <p class="quiet" id="guestStatus" aria-live="polite"></p>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <span>© <span id="year"></span> enfantinapte</span>
+ <span>PORTFOLIO — FAIT AVEC INTENTION</span>
+</footer>
+</div>
+
+<dialog id="authDialog">
+ <div class="dialog-head">
+  <h2 id="authTitle">Connexion</h2>
+  <button class="icon-btn" data-close="authDialog">✕</button>
+ </div>
+ <form id="authForm">
+  <div class="field">
+   <label for="authEmail">Email</label>
+   <input id="authEmail" type="email" required autocomplete="email">
   </div>
-
-  <div class="cursor" id="cursor"></div>
-
-  <div class="container">
-    <nav>
-      <a class="logo" href="#">enfantinapte.</a>
-
-      <div class="nav-right">
-        <div class="availability">
-          <span class="dot"></span>
-          <span data-fr="En train de créer" data-en="Currently creating">En train de créer</span>
-        </div>
-
-        <div class="language">
-          <button class="active" data-lang="fr">FR</button>
-          <button data-lang="en">EN</button>
-        </div>
-      </div>
-    </nav>
-
-    <header class="hero">
-      <div class="eyebrow" data-fr="Portfolio personnel · France" data-en="Personal portfolio · France">Portfolio personnel · France</div>
-
-      <h1>
-        <span data-fr="Salut, moi c'est" data-en="Hello, I'm">Salut, moi c'est</span>
-        <em>enfantinapte.</em>
-      </h1>
-
-      <p class="hero-description"
-         data-fr="Je suis français, passionné par le design et le vibecoding. J'aime imaginer, créer et donner vie à des sites web. Je parle français et je peux aussi parler un peu anglais. Je suis toujours curieux d'apprendre et d'expérimenter de nouvelles choses."
-         data-en="I'm French and passionate about design and vibecoding. I love imagining, creating and bringing websites to life. I speak French and I can also speak a little English. I'm always curious to learn and experiment with new things.">
-        Je suis français, passionné par le design et le vibecoding. J'aime imaginer, créer et donner vie à des sites web. Je parle français et je peux aussi parler un peu anglais. Je suis toujours curieux d'apprendre et d'expérimenter de nouvelles choses.
-      </p>
-
-      <div class="tags">
-        <span class="tag dev" title="Developer">DEV <small>↗</small></span>
-        <span class="tag vibe" title="Vibecoder">VIBE <small>↗</small></span>
-      </div>
-
-      <div class="hero-bottom">
-        <a href="#projects" class="primary-link" data-fr="Voir mes projets ↗" data-en="Explore my projects ↗">Voir mes projets ↗</a>
-        <a href="#guestbook" class="secondary-link" data-fr="Me laisser un message" data-en="Leave me a message">Me laisser un message</a>
-      </div>
-    </header>
-
-    <section id="diary">
-      <div class="section-heading reveal">
-        <div>
-          <div class="section-number">01 / JOURNAL</div>
-          <h2 data-fr="Quelques pensées." data-en="Little thoughts.">Quelques pensées.</h2>
-        </div>
-        <p class="section-note" data-fr="Mon petit espace personnel" data-en="My little personal space">Mon petit espace personnel</p>
-      </div>
-      <div id="diary-list" class="reveal">
-        <div class="empty" data-fr="Les prochaines pensées arriveront bientôt." data-en="New thoughts coming soon.">Les prochaines pensées arriveront bientôt.</div>
-      </div>
-    </section>
-
-    <section id="projects">
-      <div class="section-heading reveal">
-        <div>
-          <div class="section-number">02 / PROJETS</div>
-          <h2 data-fr="Ce que je crée." data-en="Things I create.">Ce que je crée.</h2>
-        </div>
-        <p class="section-note" data-fr="Quelques expériences web" data-en="A few web experiments">Quelques expériences web</p>
-      </div>
-      <div id="projects-list" class="grid reveal">
-        <div class="empty" data-fr="Mes projets seront affichés ici." data-en="My projects will appear here.">Mes projets seront affichés ici.</div>
-      </div>
-    </section>
-
-    <section id="ideas">
-      <div class="section-heading reveal">
-        <div>
-          <div class="section-number">03 / IDÉES</div>
-          <h2 data-fr="Dans un coin de ma tête." data-en="Somewhere in my mind.">Dans un coin de ma tête.</h2>
-        </div>
-        <p class="section-note" data-fr="Des idées à explorer" data-en="Ideas to explore">Des idées à explorer</p>
-      </div>
-      <div id="ideas-list" class="grid reveal">
-        <div class="empty" data-fr="De nouvelles idées bientôt." data-en="New ideas coming soon.">De nouvelles idées bientôt.</div>
-      </div>
-    </section>
-
-    <section id="changelog">
-      <div class="section-heading reveal">
-        <div>
-          <div class="section-number">04 / JOURNAL DE BORD</div>
-          <h2 data-fr="Ce qui change." data-en="What's changing.">Ce qui change.</h2>
-        </div>
-        <p class="section-note" data-fr="Les nouveautés du site" data-en="Website updates">Les nouveautés du site</p>
-      </div>
-      <div id="changelog-list" class="reveal">
-        <div class="empty" data-fr="Les mises à jour seront affichées ici." data-en="Updates will appear here.">Les mises à jour seront affichées ici.</div>
-      </div>
-    </section>
-
-    <section id="guestbook">
-      <div class="section-heading reveal">
-        <div>
-          <div class="section-number">05 / LIVRE D'OR</div>
-          <h2 data-fr="Laisse une petite trace." data-en="Leave a little note.">Laisse une petite trace.</h2>
-        </div>
-        <p class="section-note" data-fr="Je serais ravi de te lire" data-en="I'd love to hear from you">Je serais ravi de te lire</p>
-      </div>
-
-      <form class="guestbook-form reveal" id="guestbook-form">
-        <input id="guest-name" maxlength="60" required
-          placeholder="Ton prénom / pseudo"
-          data-placeholder-fr="Ton prénom / pseudo"
-          data-placeholder-en="Your name / nickname">
-
-        <textarea id="guest-message" maxlength="1000" required
-          placeholder="Écris-moi quelque chose..."
-          data-placeholder-fr="Écris-moi quelque chose..."
-          data-placeholder-en="Write me something..."></textarea>
-
-        <button class="submit" type="submit"
-          data-fr="Envoyer mon message ↗"
-          data-en="Send my message ↗">Envoyer mon message ↗</button>
-
-        <p class="notice" id="guest-notice"
-          data-fr="Les messages sont vérifiés avant publication."
-          data-en="Messages are reviewed before being published.">
-          Les messages sont vérifiés avant publication.
-        </p>
-      </form>
-
-      <div class="guestbook-list" id="guestbook-list"></div>
-    </section>
-
-    <footer>
-      <span>© 2026 enfantinapte</span>
-      <span data-fr="Fait avec curiosité et beaucoup de café." data-en="Made with curiosity and lots of coffee.">Fait avec curiosité et beaucoup de café.</span>
-    </footer>
+  <div class="field">
+   <label for="authPassword">Mot de passe</label>
+   <input id="authPassword" type="password" minlength="8" required autocomplete="current-password">
   </div>
+  <div class="field hidden" id="pseudoField">
+   <label for="authPseudo">Pseudo</label>
+   <input id="authPseudo" maxlength="24" autocomplete="nickname">
+  </div>
+  <button class="primary" id="authSubmit" type="submit">Se connecter</button>
+ </form>
+ <p class="quiet"><button class="text-link" id="switchAuth" type="button">Créer un compte</button></p>
+ <p id="authStatus"></p>
+</dialog>
 
-  <!-- Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
+<dialog id="adminDialog">
+ <div class="dialog-head">
+  <h2>Espace DEV</h2>
+  <button class="icon-btn" data-close="adminDialog">✕</button>
+ </div>
+ <p class="quiet">Gestion du portfolio — seuls les comptes autorisés peuvent publier ou modifier.</p>
+ <div class="admin-tabs">
+  <button class="plain-btn" data-admin-tab="thoughts">Pensées</button>
+  <button class="plain-btn" data-admin-tab="projects">Projets</button>
+  <button class="plain-btn" data-admin-tab="categories">Catégories</button>
+  <button class="plain-btn" data-admin-tab="messages">Messages</button>
+  <button class="plain-btn" data-admin-tab="profile">Tags / profil</button>
+ </div>
+ <div id="adminContent"></div>
+</dialog>
 
-  <script>
-    const translations = {
-      fr: {},
-      en: {}
-    };
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://gsuxekdrlycvswlmycwm.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_TcZ4G6fETfyJNKOxYy1tAg_Sieov5rK';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let currentLang = "fr";
-    let supabaseClient = null;
+const $ = s => document.querySelector(s);
+const state={user:null,profile:null,authMode:'login',adminTab:'thoughts',categories:[],thoughts:[],projects:[]};
 
-    // Cursor
-    const cursor = document.getElementById("cursor");
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=s=>new Date(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
 
-    if (window.matchMedia("(pointer: fine)").matches) {
-      document.addEventListener("mousemove", (event) => {
-        cursor.style.left = event.clientX + "px";
-        cursor.style.top = event.clientY + "px";
-      });
+$('#year').textContent=new Date().getFullYear();
 
-      document.querySelectorAll("a, button, input, textarea, .item").forEach(el => {
-        el.addEventListener("mouseenter", () => cursor.classList.add("hover"));
-        el.addEventListener("mouseleave", () => cursor.classList.remove("hover"));
-      });
+function setTheme(t){
+ document.documentElement.dataset.theme=t;
+ localStorage.setItem('enfantinapte-theme',t);
+ $('#themeBtn').textContent=t==='dark'?'☼':'◐';
+}
+
+setTheme(localStorage.getItem('enfantinapte-theme')||'light');
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).close());
+
+function setAuthUI(){
+ const logged=!!state.user;
+ $('#accountBtn').textContent=logged?(state.profile?.pseudo||'Mon compte'):'Connexion';
+}
+
+$('#accountBtn').onclick=async()=>{
+ if(state.user&&state.profile?.is_dev){openAdmin();return}
+ if(state.user){
+  if(confirm('Se déconnecter ?')){
+   await sb.auth.signOut();
+   state.user=null;
+   state.profile=null;
+   setAuthUI();
+  }
+  return;
+ }
+ state.authMode='login';
+ renderAuthMode();
+ $('#authDialog').showModal();
+};
+
+function renderAuthMode(){
+ const reg=state.authMode==='register';
+ $('#authTitle').textContent=reg?'Créer un compte':'Connexion';
+ $('#authSubmit').textContent=reg?'Créer mon compte':'Se connecter';
+ $('#pseudoField').classList.toggle('hidden',!reg);
+ $('#authPassword').autocomplete=reg?'new-password':'current-password';
+ $('#switchAuth').textContent=reg?'J’ai déjà un compte':'Créer un compte';
+ $('#authStatus').textContent='';
+}
+
+$('#switchAuth').onclick=()=>{
+ state.authMode=state.authMode==='login'?'register':'login';
+ renderAuthMode();
+};
+
+$('#authForm').onsubmit=async e=>{
+ e.preventDefault();
+ $('#authStatus').textContent='…';
+ const email=$('#authEmail').value.trim();
+ const password=$('#authPassword').value;
+
+ try{
+  if(state.authMode==='register'){
+   const pseudo=$('#authPseudo').value.trim();
+   if(!pseudo)throw Error('Ajoute un pseudo.');
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{pseudo}}});
+   if(error)throw error;
+   $('#authStatus').textContent=data.session?'Compte créé.':'Compte créé : vérifie tes emails pour confirmer ton compte.';
+  }else{
+   const{error}=await sb.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   $('#authDialog').close();
+   await refreshUser();
+  }
+ }catch(err){
+  $('#authStatus').textContent=err.message;
+ }
+};
+
+async function refreshUser(){
+ const{data:{user}}=await sb.auth.getUser();
+ state.user=user;
+
+ if(user){
+  const{data,error}=await sb.from('profiles').select('pseudo,is_dev,tag_friend,tag_vip,tag_best').eq('id',user.id).maybeSingle();
+  if(error)console.warn(error);
+  state.profile=data||{};
+ }else{
+  state.profile=null;
+ }
+ setAuthUI();
+}
+
+sb.auth.onAuthStateChange((_event)=>setTimeout(refreshUser,0));
+
+async function loadPublic(){
+ const [cats,thoughts,projects,guest]=await Promise.all([
+  sb.from('categories').select('*').order('name'),
+  sb.from('thoughts').select('id,title,body,created_at,category_id,categories(name)').eq('is_published',true).order('created_at',{ascending:false}),
+  sb.from('projects').select('*').eq('is_published',true).order('sort_order'),
+  sb.from('guestbook').select('name,message,created_at').eq('is_approved',true).order('created_at',{ascending:false}).limit(4)
+ ]);
+
+ if(cats.error)console.warn(cats.error);
+ state.categories=cats.data||[];
+
+ if(thoughts.error)console.warn(thoughts.error);
+ state.thoughts=thoughts.data||[];
+
+ if(projects.error)console.warn(projects.error);
+ state.projects=projects.data||[];
+
+ renderThoughts();
+ renderCategories();
+
+ if(guest.data?.length){
+  $('#guestMessages').innerHTML=guest.data.map(g=>`<div class="entry" style="margin-top:10px"><time>${date(g.created_at)}</time><p><b>${esc(g.name)}</b> — ${esc(g.message)}</p></div>`).join('');
+ }
+}
+
+function renderCategories(){
+ const host=$('#thoughtFilters');
+ host.innerHTML='<button class="filter active" data-cat="all">Toutes</button>'+state.categories.map(c=>`<button class="filter" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+
+ host.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  host.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+  renderThoughts(b.dataset.cat);
+ });
+}
+
+function renderThoughts(cat='all'){
+ let rows=state.thoughts.filter(x=>cat==='all'||String(x.category_id)===String(cat));
+ $('#thoughtCount').textContent=String(rows.length).padStart(2,'0')+' notes';
+
+ $('#thoughtsGrid').innerHTML=rows.length
+  ?rows.map(t=>`<article class="entry"><time>${date(t.created_at)}</time><div class="entry-category">${esc(t.categories?.name||'Note')}</div><h3>${esc(t.title)}</h3><p>${esc(t.body)}</p></article>`).join('')
+  :'<p class="quiet">Aucune pensée publiée dans cette catégorie pour le moment.</p>';
+}
+
+function renderProjects(){
+ const host=$('#projectsGrid');
+ if(!state.projects.length)return;
+
+ host.innerHTML=state.projects.map(p=>`<article class="project" data-category="${esc(p.category||'web')}"><div class="project-image">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:''}<span class="image-label">${esc(p.label||'PROJET')}</span></div><div class="project-body"><h3 class="project-title">${esc(p.title)}</h3><p class="project-desc">${esc(p.description||'')}</p><div class="project-foot"><div class="tags">${p.tags?String(p.tags).split(',').map(t=>`<span class="tag">${esc(t.trim())}</span>`).join(''):''}</div><span><a class="text-link" href="${esc(p.url)}" target="_blank" rel="noopener">Voir ↗</a>${p.repository_url?` · <a class="text-link" href="${esc(p.repository_url)}" target="_blank" rel="noopener">Code</a>`:''}</span></div></div></article>`).join('');
+
+ $('#projectCount').textContent=state.projects.length+' projets';
+}
+
+$('#projectFilters').onclick=e=>{
+ const b=e.target.closest('button[data-filter]');
+ if(!b)return;
+
+ $('#projectFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.project').forEach(p=>p.classList.toggle('hidden',b.dataset.filter!=='all'&&p.dataset.category!==b.dataset.filter));
+};
+
+$('#guestForm').onsubmit=async e=>{
+ e.preventDefault();
+ $('#guestStatus').textContent='Envoi…';
+
+ const{name,error}={name:$('#guestName').value.trim()};
+ const message=$('#guestMessage').value.trim();
+
+ const{error:err}=await sb.from('guestbook').insert({name,message});
+ $('#guestStatus').textContent=err?err.message:'Message envoyé. Il sera visible après validation.';
+
+ if(!err){
+  $('#guestForm').reset();
+ }
+};
+
+function openAdmin(){
+ if(!state.profile?.is_dev){
+  alert('Accès réservé au compte DEV.');
+  return;
+ }
+ $('#adminDialog').showModal();
+ adminTab(state.adminTab);
+}
+
+document.querySelectorAll('[data-admin-tab]').forEach(b=>b.onclick=()=>adminTab(b.dataset.adminTab));
+
+async function adminTab(tab){
+ state.adminTab=tab;
+ const host=$('#adminContent');
+ host.innerHTML='<p class="quiet">Chargement…</p>';
+
+ if(tab==='thoughts'){
+  const{data,error}=await sb.from('thoughts').select('*,categories(name)').order('created_at',{ascending:false});
+  if(error)return host.textContent=error.message;
+
+  host.innerHTML=`<form id="thoughtEditor">
+   <input type="hidden" name="id">
+   <div class="field"><label>Titre</label><input name="title" required maxlength="120"></div>
+   <div class="field"><label>Catégorie</label><select name="category_id">${state.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+   <div class="field"><label>Texte</label><textarea name="body" required></textarea></div>
+   <label><input type="checkbox" name="is_published"> Publier</label>
+   <p><button class="primary">Enregistrer la pensée</button> <button type="button" class="plain-btn" id="clearThought">Nouvelle</button></p>
+  </form>
+  <div>${data.map(x=>`<div class="admin-row"><span><b>${esc(x.title)}</b><br><small>${x.is_published?'Publiée':'Brouillon'} · ${esc(x.categories?.name||'')}</small></span><span><button class="plain-btn" data-edit-thought="${x.id}">Modifier</button> <button class="plain-btn" data-del-thought="${x.id}">Supprimer</button></span></div>`).join('')}</div>`;
+
+  const f=$('#thoughtEditor');
+
+  f.onsubmit=async e=>{
+   e.preventDefault();
+   const d=Object.fromEntries(new FormData(f));
+   d.is_published=f.is_published.checked;
+   d.category_id=d.category_id||null;
+   const id=d.id;
+   delete d.id;
+
+   const q=id?sb.from('thoughts').update(d).eq('id',id):sb.from('thoughts').insert(d);
+   const{error}=await q;
+
+   if(error)alert(error.message);
+   else{
+    await loadPublic();
+    adminTab('thoughts');
+   }
+  };
+
+  $('#clearThought').onclick=()=>f.reset();
+
+  host.querySelectorAll('[data-edit-thought]').forEach(b=>b.onclick=()=>{
+   const x=data.find(t=>t.id===b.dataset.editThought);
+   for(const k of ['id','title','category_id','body'])f.elements[k].value=x[k]??'';
+   f.elements.is_published.checked=x.is_published;
+  });
+
+  host.querySelectorAll('[data-del-thought]').forEach(b=>b.onclick=async()=>{
+   if(confirm('Supprimer cette pensée ?')){
+    const{error}=await sb.from('thoughts').delete().eq('id',b.dataset.delThought);
+    if(error)alert(error.message);
+    else adminTab('thoughts');
+   }
+  });
+ }
+
+ if(tab==='categories'){
+  const{data,error}=await sb.from('categories').select('*').order('name');
+  if(error)return host.textContent=error.message;
+
+  host.innerHTML=`<form id="catForm">
+   <div class="field"><label>Nouvelle catégorie</label><input name="name" required maxlength="40" placeholder="Design, Idée, Journal…"></div>
+   <button class="primary">Ajouter</button>
+  </form>${data.map(c=>`<div class="admin-row"><b>${esc(c.name)}</b><button class="plain-btn" data-del-cat="${c.id}">Supprimer</button></div>`).join('')}`;
+
+  $('#catForm').onsubmit=async e=>{
+   e.preventDefault();
+   const{error}=await sb.from('categories').insert({name:e.target.name.value.trim()});
+   if(error)alert(error.message);
+   else{
+    await loadPublic();
+    adminTab('categories');
+   }
+  };
+
+  host.querySelectorAll('[data-del-cat]').forEach(b=>b.onclick=async()=>{
+   if(confirm('Supprimer la catégorie ?')){
+    const{error}=await sb.from('categories').delete().eq('id',b.dataset.delCat);
+    if(error)alert(error.message);
+    else{
+     await loadPublic();
+     adminTab('categories');
     }
+   }
+  });
+ }
 
-    // Language
-    function setLanguage(lang) {
-      currentLang = lang;
-      document.documentElement.lang = lang;
+ if(tab==='messages'){
+  const{data,error}=await sb.from('guestbook').select('*').order('created_at',{ascending:false});
+  if(error)return host.textContent=error.message;
 
-      document.querySelectorAll("[data-fr][data-en]").forEach(el => {
-        el.textContent = el.dataset[lang];
-      });
+  host.innerHTML=data.map(m=>`<div class="admin-row"><div><b>${esc(m.name)}</b> <small>${date(m.created_at)}</small><p>${esc(m.message)}</p><small>${m.is_approved?'Approuvé':'En attente'}</small></div><div><button class="plain-btn" data-approve="${m.id}">${m.is_approved?'Masquer':'Approuver'}</button> <button class="plain-btn" data-del-msg="${m.id}">Supprimer</button></div></div>`).join('')||'<p class="quiet">Aucun message.</p>';
 
-      document.querySelectorAll("[data-placeholder-fr][data-placeholder-en]").forEach(el => {
-        el.placeholder = el.dataset["placeholder" + (lang === "fr" ? "Fr" : "En")];
-      });
+  host.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{
+   const m=data.find(x=>x.id===b.dataset.approve);
+   const{error}=await sb.from('guestbook').update({is_approved:!m.is_approved}).eq('id',m.id);
+   if(error)alert(error.message);
+   else adminTab('messages');
+  });
 
-      document.querySelectorAll(".language button").forEach(button => {
-        button.classList.toggle("active", button.dataset.lang === lang);
-      });
+  host.querySelectorAll('[data-del-msg]').forEach(b=>b.onclick=async()=>{
+   if(confirm('Supprimer le message ?')){
+    const{error}=await sb.from('guestbook').delete().eq('id',b.dataset.delMsg);
+    if(error)alert(error.message);
+    else adminTab('messages');
+   }
+  });
+ }
 
-      renderAll();
-    }
+ if(tab==='projects'){
+  const{data,error}=await sb.from('projects').select('*').order('sort_order');
+  if(error)return host.textContent=error.message;
 
-    document.querySelectorAll(".language button").forEach(button => {
-      button.addEventListener("click", () => setLanguage(button.dataset.lang));
-    });
+  host.innerHTML=`<form id="projectEditor">
+   <input type="hidden" name="id">
+   <div class="field"><label>Nom</label><input name="title" required></div>
+   <div class="field"><label>Description</label><textarea name="description"></textarea></div>
+   <div class="field"><label>URL</label><input name="url" type="url" required></div>
+   <div class="field"><label>URL du code</label><input name="repository_url" type="url"></div>
+   <div class="field"><label>Image URL</label><input name="image_url" type="url"></div>
+   <div class="field"><label>Catégorie (game / web / experiment)</label><input name="category" value="web"></div>
+   <div class="field"><label>Tags séparés par des virgules</label><input name="tags"></div>
+   <label><input name="is_published" type="checkbox"> Publier</label>
+   <p><button class="primary">Enregistrer</button> <button type="button" class="plain-btn" id="clearProject">Nouveau</button></p>
+  </form>${data.map(p=>`<div class="admin-row"><b>${esc(p.title)}</b><button class="plain-btn" data-edit-project="${p.id}">Modifier</button></div>`).join('')}`;
 
-    // Reveal animations
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
+  const f=$('#projectEditor');
 
-    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  f.onsubmit=async e=>{
+   e.preventDefault();
+   const d=Object.fromEntries(new FormData(f));
+   d.is_published=f.is_published.checked;
+   const id=d.id;
+   delete d.id;
 
-    // Supabase setup
-    function connectSupabase() {
-      const config = window.SUPABASE_CONFIG;
+   const{error}=await(id?sb.from('projects').update(d).eq('id',id):sb.from('projects').insert(d));
+   if(error)alert(error.message);
+   else{
+    await loadPublic();
+    renderProjects();
+    adminTab('projects');
+   }
+  };
 
-      if (!config || !config.url || !config.anonKey) {
-        console.warn("Supabase config is missing.");
-        return;
-      }
+  $('#clearProject').onclick=()=>f.reset();
 
-      if (!window.supabase) {
-        console.warn("Supabase library could not be loaded.");
-        return;
-      }
+  host.querySelectorAll('[data-edit-project]').forEach(b=>b.onclick=()=>{
+   const p=data.find(x=>x.id===b.dataset.editProject);
+   for(const k of ['id','title','description','url','repository_url','image_url','category','tags'])f.elements[k].value=p[k]??'';
+   f.elements.is_published.checked=p.is_published;
+  });
+ }
 
-      supabaseClient = window.supabase.createClient(
-        config.url,
-        config.anonKey
-      );
-    }
+ if(tab==='profile'){
+  host.innerHTML=`<p>Les tags visibles sur le site reprennent ceux de <b>The Three Keys</b> : DEV, FRIENDS, BEST PLAYER, VIP et les badges de quête.</p>
+  <div class="preview-tags">
+   <span class="tag dev" title="developer" data-tip="developer">DEV</span>
+   <span class="tag friend" title="Friend of the developer" data-tip="Friend of the developer">FRIENDS</span>
+   <span class="tag best" title="Best player" data-tip="Best player">BEST PLAYER</span>
+   <span class="tag vip" title="VIP player" data-tip="VIP player">VIP</span>
+   <span class="tag xmas" title="Christmas badge" data-tip="Christmas badge">CHRISTMAS</span>
+   <span class="tag best" title="Completed the hunt once" data-tip="Completed the hunt once">FIRST HUNT</span>
+   <span class="tag friend" title="Discovered the secret attic" data-tip="Discovered the secret attic">ATTIC</span>
+   <span class="tag vip" title="Finished in under 3 minutes" data-tip="Finished in under 3 minutes">LIGHTNING</span>
+  </div>
+  <p class="quiet">L’aperçu ci-dessus reprend les noms et styles présents dans le code de Hidden Third Key. Le statut DEV du portfolio est géré séparément par Supabase.</p>`;
+ }
+}
 
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
-    }
+(async()=>{
+ await refreshUser();
+ await loadPublic();
+ renderProjects();
+})();
+</script>
 
-    function formatDate(date) {
-      if (!date) return "";
-      return new Date(date).toLocaleDateString(
-        currentLang === "fr" ? "fr-FR" : "en-GB",
-        { year: "numeric", month: "short", day: "numeric" }
-      );
-    }
+<script>
+// Ouverture du portfolio : le bouton se fragmente en grains de sable.
+(()=>{
+ const gate=document.getElementById('sandGate');
+ const button=document.getElementById('sandEnter');
+ const canvas=document.getElementById('sandCanvas');
 
-    function emptyText(fr, en) {
-      return currentLang === "fr" ? fr : en;
-    }
+ if(!gate||!button||!canvas)return;
 
-    async function fetchTable(table, containerId, type) {
-      const container = document.getElementById(containerId);
-      if (!supabaseClient) return;
+ const ctx=canvas.getContext('2d');
+ let particles=[],raf=0,started=false;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      try {
-        const { data, error } = await supabaseClient
-          .from(table)
-          .select("*")
-          .eq(type === "guestbook" ? "is_approved" : "is_published", true)
-          .order("created_at", { ascending: false });
+ function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=innerWidth*dpr;
+  canvas.height=innerHeight*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
 
-        if (error) throw error;
+ resize();
+ addEventListener('resize',resize);
 
-        if (!data || data.length === 0) {
-          container.innerHTML = `<div class="empty">${emptyText("Rien à afficher pour le moment.", "Nothing to show yet.")}</div>`;
-          return;
-        }
+ function burst(){
+  const r=button.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  const cy=r.top+r.height/2;
+  const palette=['#f5e4c2','#e8d3ad','#c6a779','#a88c60','#fff0d0','#dbc094'];
+  const count=240;
 
-        if (type === "diary" || type === "changelog") {
-          container.innerHTML = data.map(item => `
-            <article class="diary-card">
-              <div class="date">${formatDate(item.created_at)}</div>
-              <h3>${escapeHTML(item.title)}</h3>
-              <p>${escapeHTML(item.content ?? item.description ?? "")}</p>
-            </article>
-          `).join("");
-        } else if (type === "guestbook") {
-          container.innerHTML = data.map(item => `
-            <article class="guest-message">
-              <strong>${escapeHTML(item.name)}</strong>
-              <p>${escapeHTML(item.message)}</p>
-            </article>
-          `).join("");
-        } else {
-          container.innerHTML = data.map(item => `
-            <article class="item">
-              <h3>${escapeHTML(item.title)}</h3>
-              <p>${escapeHTML(item.description ?? item.content ?? "")}</p>
-              ${item.url ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${emptyText("Voir le projet ↗", "View project ↗")}</a>` : ""}
-            </article>
-          `).join("");
-        }
-      } catch (error) {
-        console.error("Supabase error:", table, error);
-        container.innerHTML = `<div class="empty">${emptyText("Impossible de charger le contenu.", "Unable to load content.")}</div>`;
-      }
-    }
+  for(let i=0;i<count;i++){
+   const a=Math.random()*Math.PI*2;
+   const speed=1.5+Math.random()*10;
 
-    async function renderAll() {
-      if (!supabaseClient) return;
+   particles.push({
+    x:cx+(Math.random()-.5)*r.width*.8,
+    y:cy+(Math.random()-.5)*r.height,
+    vx:Math.cos(a)*speed,
+    vy:Math.sin(a)*speed-2.5,
+    gravity:.13+Math.random()*.12,
+    size:1+Math.random()*4.5,
+    life:55+Math.random()*45,
+    max:100,
+    rot:Math.random()*6.28,
+    spin:(Math.random()-.5)*.22,
+    color:palette[Math.floor(Math.random()*palette.length)]
+   });
+  }
 
-      await Promise.all([
-        fetchTable("diary_entries", "diary-list", "diary"),
-        fetchTable("projects", "projects-list", "projects"),
-        fetchTable("ideas", "ideas-list", "ideas"),
-        fetchTable("changelog", "changelog-list", "changelog"),
-        fetchTable("guestbook", "guestbook-list", "guestbook")
-      ]);
-    }
+  // Onde circulaire sous le bouton.
+  const ripple={x:cx,y:cy,r:8,alpha:.6};
 
-    // Guestbook submission
-    document.getElementById("guestbook-form").addEventListener("submit", async event => {
-      event.preventDefault();
+  function drawRipple(){
+   ctx.save();
+   ctx.strokeStyle=`rgba(113,85,48,${ripple.alpha})`;
+   ctx.lineWidth=1.2;
+   ctx.beginPath();
+   ctx.ellipse(ripple.x,ripple.y,ripple.r*1.65,ripple.r*.48,0,0,Math.PI*2);
+   ctx.stroke();
+   ctx.restore();
 
-      const name = document.getElementById("guest-name").value.trim();
-      const message = document.getElementById("guest-message").value.trim();
-      const notice = document.getElementById("guest-notice");
-      const button = event.currentTarget.querySelector("button");
+   ripple.r+=8;
+   ripple.alpha*=.94;
 
-      if (!name || !message) return;
+   if(ripple.alpha>.025)requestAnimationFrame(drawRipple);
+  }
 
-      if (!supabaseClient) {
-        notice.textContent = emptyText(
-          "La connexion au livre d'or n'est pas disponible.",
-          "Guestbook connection is unavailable."
-        );
-        return;
-      }
+  drawRipple();
+ }
 
-      button.disabled = true;
-      button.textContent = emptyText("Envoi...", "Sending...");
+ function frame(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life>0);
 
-      try {
-        const { error } = await supabaseClient
-          .from("guestbook")
-          .insert([{ name, message }]);
+  for(const p of particles){
+   p.x+=p.vx;
+   p.y+=p.vy;
+   p.vy+=p.gravity;
+   p.vx*=.985;
+   p.rot+=p.spin;
+   p.life--;
 
-        if (error) throw error;
+   const alpha=Math.min(1,p.life/22);
 
-        event.currentTarget.reset();
-        notice.textContent = emptyText(
-          "Merci ! Ton message sera visible après validation.",
-          "Thank you! Your message will appear after approval."
-        );
-      } catch (error) {
-        console.error(error);
-        notice.textContent = emptyText(
-          "Une erreur est survenue. Réessaie plus tard.",
-          "Something went wrong. Please try again later."
-        );
-      } finally {
-        button.disabled = false;
-        button.textContent = emptyText("Envoyer mon message ↗", "Send my message ↗");
-      }
-    });
+   ctx.save();
+   ctx.translate(p.x,p.y);
+   ctx.rotate(p.rot);
+   ctx.globalAlpha=alpha;
+   ctx.fillStyle=p.color;
+   ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.72);
+   ctx.restore();
+  }
 
-    // Start
-    async function init() {
-      connectSupabase();
-      await renderAll();
+  if(particles.length){
+   raf=requestAnimationFrame(frame);
+  }else{
+   ctx.clearRect(0,0,innerWidth,innerHeight);
+  }
+ }
 
-      setTimeout(() => {
-        document.getElementById("loader").classList.add("hidden");
-      }, 700);
-    }
+ button.addEventListener('pointermove',e=>{
+  if(started||reduced)return;
 
-    init();
-  </script>
+  const rect=button.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  const y=e.clientY-rect.top;
+
+  button.style.setProperty('--mx',x+'px');
+  button.style.setProperty('--my',y+'px');
+ });
+
+ button.addEventListener('click',()=>{
+  if(started)return;
+  started=true;
+
+  if(!reduced){
+   burst();
+   frame();
+  }
+
+  gate.classList.add('opening');
+
+  window.setTimeout(()=>{
+   gate.classList.add('gone');
+   document.body.style.overflow='';
+   gate.setAttribute('aria-hidden','true');
+  },reduced?80:1050);
+
+  document.body.style.overflow='hidden';
+ });
+})();
+</script>
+
 </body>
 </html>
