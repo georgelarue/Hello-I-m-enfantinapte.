@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>enfantinapte — Creative developer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f5f3ed;
+      --ink: #171715;
+      --muted: #85837c;
+      --line: #dedbd2;
+      --green: #b7e5bd;
+      --blue: #b9d8fa;
+      --card: #eeece5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      cursor: none;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    a, button {
+      color: inherit;
+      text-decoration: none;
+      cursor: none;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    .cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 15px;
+      height: 15px;
+      background: #111;
+      border: 2px solid white;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s, border-radius .2s;
+      mix-blend-mode: difference;
+    }
+
+    .cursor.hover {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+    }
+
+    @media (pointer: coarse) {
+      * { cursor: auto; }
+      .cursor { display: none; }
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      transition: opacity .6s, visibility .6s;
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--line);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .container {
+      width: min(1050px, calc(100% - 44px));
+      margin: auto;
+    }
+
+    nav {
+      height: 78px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .language {
+      display: flex;
+      border: 1px solid var(--line);
+      padding: 4px;
+      border-radius: 30px;
+      gap: 3px;
+    }
+
+    .language button {
+      border: 0;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+    }
+
+    .language button.active {
+      background: var(--ink);
+      color: white;
+    }
+
+    .availability {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: #72ad7c;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px #72ad7c22;
+    }
+
+    .hero {
+      min-height: 570px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 90px 0;
+      position: relative;
+    }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+      animation: appear .8s both;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 9vw, 105px);
+      line-height: .98;
+      font-weight: 500;
+      letter-spacing: -4px;
+      max-width: 850px;
+      animation: rise .9s .1s both;
+    }
+
+    h1 em {
+      font-weight: 500;
+      color: #88857d;
+    }
+
+    .hero-description {
+      max-width: 520px;
+      margin-top: 32px;
+      color: #69675f;
+      line-height: 1.9;
+      font-size: 15px;
+      animation: rise .9s .25s both;
+    }
+
+    .tags {
+      display: flex;
+      gap: 9px;
+      margin-top: 25px;
+      animation: rise .9s .35s both;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 4px;
+      padding: 7px 11px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      transition: transform .25s;
+    }
+
+    .tag:hover {
+      transform: translateY(-3px);
+    }
+
+    .tag.dev { background: var(--green); }
+    .tag.vibe { background: var(--blue); }
+
+    .tag small {
+      font-size: 9px;
+      opacity: .65;
+      text-transform: uppercase;
+    }
+
+    .hero-bottom {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 45px;
+      animation: rise .9s .45s both;
+    }
+
+    .primary-link {
+      background: var(--ink);
+      color: white;
+      padding: 14px 20px;
+      font-size: 12px;
+      transition: transform .2s, background .2s;
+    }
+
+    .primary-link:hover {
+      transform: translateY(-3px);
+      background: #444;
+    }
+
+    .secondary-link {
+      padding: 14px 20px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes appear {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    section {
+      padding: 75px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin-bottom: 35px;
+      gap: 20px;
+    }
+
+    .section-number {
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      font-size: 10px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 500;
+      letter-spacing: -1px;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .item {
+      padding: 25px;
+      background: var(--card);
+      border: 1px solid transparent;
+      transition: transform .3s, border .3s;
+      min-height: 145px;
+    }
+
+    .item:hover {
+      transform: translateY(-4px);
+      border-color: var(--line);
+    }
+
+    .item h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .item p {
+      color: #77746c;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .item a {
+      display: inline-block;
+      margin-top: 15px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px;
+      border: 1px dashed var(--line);
+      grid-column: 1 / -1;
+    }
+
+    .diary-card {
+      background: transparent;
+      border-left: 2px solid var(--ink);
+      padding: 5px 0 5px 22px;
+      margin-bottom: 25px;
+    }
+
+    .diary-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .diary-card p {
+      color: #77746c;
+      line-height: 1.8;
+      font-size: 13px;
+    }
+
+    .date {
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      font-size: 10px;
+      margin-bottom: 10px;
+    }
+
+    .guestbook-form {
+      display: grid;
+      gap: 12px;
+      max-width: 600px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 14px;
+      outline: none;
+      color: var(--ink);
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--ink);
+    }
+
+    textarea { min-height: 110px; }
+
+    .submit {
+      width: fit-content;
+      padding: 13px 20px;
+      background: var(--ink);
+      color: white;
+      border: none;
+      font-size: 12px;
+    }
+
+    .guest-message {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .guest-message strong {
+      font-size: 13px;
+    }
+
+    .guest-message p {
+      margin-top: 7px;
+      font-size: 13px;
+      color: #77746c;
+      line-height: 1.7;
+    }
+
+    .guestbook-list {
+      margin-top: 35px;
+      max-width: 600px;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 0;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity .7s, transform .7s;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 650px) {
+      .container { width: min(100% - 32px, 1050px); }
+      nav { height: 68px; }
+      .availability { display: none; }
+      .hero { min-height: 550px; padding: 70px 0; }
+      h1 { letter-spacing: -2px; }
+      .grid { grid-template-columns: 1fr; }
+      section { padding: 55px 0; }
+      .section-heading { align-items: start; flex-direction: column; }
+      footer { gap: 15px; flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="loader" id="loader">
+    <div class="loader-inner">
+      <div class="spinner"></div>
+      <span>Loading something nice</span>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor"></div>
+
+  <div class="container">
+    <nav>
+      <a class="logo" href="#">enfantinapte.</a>
+
+      <div class="nav-right">
+        <div class="availability">
+          <span class="dot"></span>
+          <span data-fr="En train de créer" data-en="Currently creating">En train de créer</span>
+        </div>
+
+        <div class="language">
+          <button class="active" data-lang="fr">FR</button>
+          <button data-lang="en">EN</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow" data-fr="Portfolio personnel · France" data-en="Personal portfolio · France">Portfolio personnel · France</div>
+
+      <h1>
+        <span data-fr="Salut, moi c'est" data-en="Hello, I'm">Salut, moi c'est</span>
+        <em>enfantinapte.</em>
+      </h1>
+
+      <p class="hero-description"
+         data-fr="Je suis français, passionné par le design et le vibecoding. J'aime imaginer, créer et donner vie à des sites web. Je parle français et je peux aussi parler un peu anglais. Je suis toujours curieux d'apprendre et d'expérimenter de nouvelles choses."
+         data-en="I'm French and passionate about design and vibecoding. I love imagining, creating and bringing websites to life. I speak French and I can also speak a little English. I'm always curious to learn and experiment with new things.">
+        Je suis français, passionné par le design et le vibecoding. J'aime imaginer, créer et donner vie à des sites web. Je parle français et je peux aussi parler un peu anglais. Je suis toujours curieux d'apprendre et d'expérimenter de nouvelles choses.
+      </p>
+
+      <div class="tags">
+        <span class="tag dev" title="Developer">DEV <small>↗</small></span>
+        <span class="tag vibe" title="Vibecoder">VIBE <small>↗</small></span>
+      </div>
+
+      <div class="hero-bottom">
+        <a href="#projects" class="primary-link" data-fr="Voir mes projets ↗" data-en="Explore my projects ↗">Voir mes projets ↗</a>
+        <a href="#guestbook" class="secondary-link" data-fr="Me laisser un message" data-en="Leave me a message">Me laisser un message</a>
+      </div>
+    </header>
+
+    <section id="diary">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-number">01 / JOURNAL</div>
+          <h2 data-fr="Quelques pensées." data-en="Little thoughts.">Quelques pensées.</h2>
+        </div>
+        <p class="section-note" data-fr="Mon petit espace personnel" data-en="My little personal space">Mon petit espace personnel</p>
+      </div>
+      <div id="diary-list" class="reveal">
+        <div class="empty" data-fr="Les prochaines pensées arriveront bientôt." data-en="New thoughts coming soon.">Les prochaines pensées arriveront bientôt.</div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-number">02 / PROJETS</div>
+          <h2 data-fr="Ce que je crée." data-en="Things I create.">Ce que je crée.</h2>
+        </div>
+        <p class="section-note" data-fr="Quelques expériences web" data-en="A few web experiments">Quelques expériences web</p>
+      </div>
+      <div id="projects-list" class="grid reveal">
+        <div class="empty" data-fr="Mes projets seront affichés ici." data-en="My projects will appear here.">Mes projets seront affichés ici.</div>
+      </div>
+    </section>
+
+    <section id="ideas">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-number">03 / IDÉES</div>
+          <h2 data-fr="Dans un coin de ma tête." data-en="Somewhere in my mind.">Dans un coin de ma tête.</h2>
+        </div>
+        <p class="section-note" data-fr="Des idées à explorer" data-en="Ideas to explore">Des idées à explorer</p>
+      </div>
+      <div id="ideas-list" class="grid reveal">
+        <div class="empty" data-fr="De nouvelles idées bientôt." data-en="New ideas coming soon.">De nouvelles idées bientôt.</div>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-number">04 / JOURNAL DE BORD</div>
+          <h2 data-fr="Ce qui change." data-en="What's changing.">Ce qui change.</h2>
+        </div>
+        <p class="section-note" data-fr="Les nouveautés du site" data-en="Website updates">Les nouveautés du site</p>
+      </div>
+      <div id="changelog-list" class="reveal">
+        <div class="empty" data-fr="Les mises à jour seront affichées ici." data-en="Updates will appear here.">Les mises à jour seront affichées ici.</div>
+      </div>
+    </section>
+
+    <section id="guestbook">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-number">05 / LIVRE D'OR</div>
+          <h2 data-fr="Laisse une petite trace." data-en="Leave a little note.">Laisse une petite trace.</h2>
+        </div>
+        <p class="section-note" data-fr="Je serais ravi de te lire" data-en="I'd love to hear from you">Je serais ravi de te lire</p>
+      </div>
+
+      <form class="guestbook-form reveal" id="guestbook-form">
+        <input id="guest-name" maxlength="60" required
+          placeholder="Ton prénom / pseudo"
+          data-placeholder-fr="Ton prénom / pseudo"
+          data-placeholder-en="Your name / nickname">
+
+        <textarea id="guest-message" maxlength="1000" required
+          placeholder="Écris-moi quelque chose..."
+          data-placeholder-fr="Écris-moi quelque chose..."
+          data-placeholder-en="Write me something..."></textarea>
+
+        <button class="submit" type="submit"
+          data-fr="Envoyer mon message ↗"
+          data-en="Send my message ↗">Envoyer mon message ↗</button>
+
+        <p class="notice" id="guest-notice"
+          data-fr="Les messages sont vérifiés avant publication."
+          data-en="Messages are reviewed before being published.">
+          Les messages sont vérifiés avant publication.
+        </p>
+      </form>
+
+      <div class="guestbook-list" id="guestbook-list"></div>
+    </section>
+
+    <footer>
+      <span>© 2026 enfantinapte</span>
+      <span data-fr="Fait avec curiosité et beaucoup de café." data-en="Made with curiosity and lots of coffee.">Fait avec curiosité et beaucoup de café.</span>
+    </footer>
+  </div>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <script>
+    const translations = {
+      fr: {},
+      en: {}
+    };
+
+    let currentLang = "fr";
+    let supabaseClient = null;
+
+    // Cursor
+    const cursor = document.getElementById("cursor");
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.addEventListener("mousemove", (event) => {
+        cursor.style.left = event.clientX + "px";
+        cursor.style.top = event.clientY + "px";
+      });
+
+      document.querySelectorAll("a, button, input, textarea, .item").forEach(el => {
+        el.addEventListener("mouseenter", () => cursor.classList.add("hover"));
+        el.addEventListener("mouseleave", () => cursor.classList.remove("hover"));
+      });
+    }
+
+    // Language
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll("[data-fr][data-en]").forEach(el => {
+        el.textContent = el.dataset[lang];
+      });
+
+      document.querySelectorAll("[data-placeholder-fr][data-placeholder-en]").forEach(el => {
+        el.placeholder = el.dataset["placeholder" + (lang === "fr" ? "Fr" : "En")];
+      });
+
+      document.querySelectorAll(".language button").forEach(button => {
+        button.classList.toggle("active", button.dataset.lang === lang);
+      });
+
+      renderAll();
+    }
+
+    document.querySelectorAll(".language button").forEach(button => {
+      button.addEventListener("click", () => setLanguage(button.dataset.lang));
+    });
+
+    // Reveal animations
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Supabase setup
+    function connectSupabase() {
+      const config = window.SUPABASE_CONFIG;
+
+      if (!config || !config.url || !config.anonKey) {
+        console.warn("Supabase config is missing.");
+        return;
+      }
+
+      if (!window.supabase) {
+        console.warn("Supabase library could not be loaded.");
+        return;
+      }
+
+      supabaseClient = window.supabase.createClient(
+        config.url,
+        config.anonKey
+      );
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function formatDate(date) {
+      if (!date) return "";
+      return new Date(date).toLocaleDateString(
+        currentLang === "fr" ? "fr-FR" : "en-GB",
+        { year: "numeric", month: "short", day: "numeric" }
+      );
+    }
+
+    function emptyText(fr, en) {
+      return currentLang === "fr" ? fr : en;
+    }
+
+    async function fetchTable(table, containerId, type) {
+      const container = document.getElementById(containerId);
+      if (!supabaseClient) return;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(table)
+          .select("*")
+          .eq(type === "guestbook" ? "is_approved" : "is_published", true)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          container.innerHTML = `<div class="empty">${emptyText("Rien à afficher pour le moment.", "Nothing to show yet.")}</div>`;
+          return;
+        }
+
+        if (type === "diary" || type === "changelog") {
+          container.innerHTML = data.map(item => `
+            <article class="diary-card">
+              <div class="date">${formatDate(item.created_at)}</div>
+              <h3>${escapeHTML(item.title)}</h3>
+              <p>${escapeHTML(item.content ?? item.description ?? "")}</p>
+            </article>
+          `).join("");
+        } else if (type === "guestbook") {
+          container.innerHTML = data.map(item => `
+            <article class="guest-message">
+              <strong>${escapeHTML(item.name)}</strong>
+              <p>${escapeHTML(item.message)}</p>
+            </article>
+          `).join("");
+        } else {
+          container.innerHTML = data.map(item => `
+            <article class="item">
+              <h3>${escapeHTML(item.title)}</h3>
+              <p>${escapeHTML(item.description ?? item.content ?? "")}</p>
+              ${item.url ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${emptyText("Voir le projet ↗", "View project ↗")}</a>` : ""}
+            </article>
+          `).join("");
+        }
+      } catch (error) {
+        console.error("Supabase error:", table, error);
+        container.innerHTML = `<div class="empty">${emptyText("Impossible de charger le contenu.", "Unable to load content.")}</div>`;
+      }
+    }
+
+    async function renderAll() {
+      if (!supabaseClient) return;
+
+      await Promise.all([
+        fetchTable("diary_entries", "diary-list", "diary"),
+        fetchTable("projects", "projects-list", "projects"),
+        fetchTable("ideas", "ideas-list", "ideas"),
+        fetchTable("changelog", "changelog-list", "changelog"),
+        fetchTable("guestbook", "guestbook-list", "guestbook")
+      ]);
+    }
+
+    // Guestbook submission
+    document.getElementById("guestbook-form").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const name = document.getElementById("guest-name").value.trim();
+      const message = document.getElementById("guest-message").value.trim();
+      const notice = document.getElementById("guest-notice");
+      const button = event.currentTarget.querySelector("button");
+
+      if (!name || !message) return;
+
+      if (!supabaseClient) {
+        notice.textContent = emptyText(
+          "La connexion au livre d'or n'est pas disponible.",
+          "Guestbook connection is unavailable."
+        );
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = emptyText("Envoi...", "Sending...");
+
+      try {
+        const { error } = await supabaseClient
+          .from("guestbook")
+          .insert([{ name, message }]);
+
+        if (error) throw error;
+
+        event.currentTarget.reset();
+        notice.textContent = emptyText(
+          "Merci ! Ton message sera visible après validation.",
+          "Thank you! Your message will appear after approval."
+        );
+      } catch (error) {
+        console.error(error);
+        notice.textContent = emptyText(
+          "Une erreur est survenue. Réessaie plus tard.",
+          "Something went wrong. Please try again later."
+        );
+      } finally {
+        button.disabled = false;
+        button.textContent = emptyText("Envoyer mon message ↗", "Send my message ↗");
+      }
+    });
+
+    // Start
+    async function init() {
+      connectSupabase();
+      await renderAll();
+
+      setTimeout(() => {
+        document.getElementById("loader").classList.add("hidden");
+      }, 700);
+    }
+
+    init();
+  </script>
+</body>
+</html>
